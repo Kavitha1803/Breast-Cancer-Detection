@@ -1,0 +1,84 @@
+# Install XGBoost (run once)
+!pip install xgboost
+
+# Import Libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, precision_score
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+from xgboost import XGBClassifier
+
+# Load Dataset
+df = pd.read_csv('/content/data.csv')
+
+# Drop unnecessary columns
+df = df.drop(['id', 'Unnamed: 32'], axis=1)
+
+# Convert diagnosis column (M = 1, B = 0)
+df['diagnosis'] = df['diagnosis'].map({'M':1, 'B':0})
+
+# Define Features and Target
+X = df.drop('diagnosis', axis=1)
+y = df['diagnosis']
+
+# Split Data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Initialize Models
+knn = KNeighborsClassifier(n_neighbors=5)
+svm = SVC(kernel='linear')
+xgb = XGBClassifier(eval_metric='logloss')
+
+# Train Models
+knn.fit(X_train, y_train)
+svm.fit(X_train, y_train)
+xgb.fit(X_train, y_train)
+
+# Predictions
+knn_pred = knn.predict(X_test)
+svm_pred = svm.predict(X_test)
+xgb_pred = xgb.predict(X_test)
+
+# Calculate Accuracy
+knn_acc = accuracy_score(y_test, knn_pred)
+svm_acc = accuracy_score(y_test, svm_pred)
+xgb_acc = accuracy_score(y_test, xgb_pred)
+
+# Calculate Precision
+knn_pre = precision_score(y_test, knn_pred)
+svm_pre = precision_score(y_test, svm_pred)
+xgb_pre = precision_score(y_test, xgb_pred)
+
+# Print Results
+print("===== RESULTS =====")
+print("KNN Accuracy:", knn_acc)
+print("KNN Precision:", knn_pre)
+
+print("\nSVM Accuracy:", svm_acc)
+print("SVM Precision:", svm_pre)
+
+print("\nXGBoost Accuracy:", xgb_acc)
+print("XGBoost Precision:", xgb_pre)
+
+# Plot Graph
+models = ['KNN', 'SVM', 'XGBoost']
+accuracy = [knn_acc, svm_acc, xgb_acc]
+precision = [knn_pre, svm_pre, xgb_pre]
+
+x = np.arange(len(models))
+
+plt.figure(figsize=(8,5))
+plt.bar(x - 0.2, accuracy, 0.4, label='Accuracy')
+plt.bar(x + 0.2, precision, 0.4, label='Precision')
+
+plt.xticks(x, models)
+plt.ylabel("Score")
+plt.title("Model Comparison")
+plt.legend()
+plt.show()
